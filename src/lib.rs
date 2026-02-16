@@ -73,6 +73,7 @@ impl IrEncoder {
         let effective_timeout = Duration::from_millis(TIMEOUT_MILLISECS);
 
         if !poll_with_timeout(self.fd, effective_timeout).unwrap_or_else(|_| -> bool {false}) {
+            self.was_measured = false; // discard last delta
             return Err(IrEncoderErrors::Io)
         }
 
