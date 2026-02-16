@@ -10,17 +10,18 @@ pub struct IrEncoder {
     out_pin: Line,
     num_of_slots: u32,
     was_measured: bool,
-    t0: Instant,
-    t1: Instant,
     /// Used by get_normalized_rpm()
     max_rpm: Option<u32>,
+    last_ts: u64
 }
 
+#[derive(Debug)]
 pub enum IrEncoderErrors {
     Init,
     Io,
     FdTimeout,
-    NoMaxRpmSet
+    NoMaxRpmSet,
+    NoTimeElapsed
 }
 
 fn poll_with_timeout(fd: i32, timeout: Duration) -> Result<bool, IrEncoderErrors> {
@@ -42,7 +43,7 @@ fn poll_with_timeout(fd: i32, timeout: Duration) -> Result<bool, IrEncoderErrors
 }
 
 impl IrEncoder {
-    pub fn new(&mut self, out_pin: u32, num_of_slots: Option<u32>, max_rpm: Option<u32>) -> Result<IrEncoder, IrEncoderErrors> {
+    pub fn new(out_pin: u32, num_of_slots: Option<u32>, max_rpm: Option<u32>) -> Result<IrEncoder, IrEncoderErrors> {
         let req_chip = Chip::new("/dev/gpiochip4");
 
         let mut chip = match req_chip.ok() {
@@ -59,9 +60,8 @@ impl IrEncoder {
             out_pin: output_line,
             num_of_slots: num_of_slots.unwrap_or(DEFAULT_NUM_OF_SLOTS),
             was_measured: false,
-            t0: Instant::now(),
-            t1: Instant::now(),
-            max_rpm
+            max_rpm,
+            last_ts: 0u64
         })
     }
 
@@ -86,18 +86,21 @@ impl IrEncoder {
         }
 
         if let Some(Ok(event)) = events.next() {
+            let ts = event.timestamp();
             if event.event_type() == EventType::RisingEdge {
                 if self.was_measured {
-                    self.t1 = Instant::now();
-                    t = self.t1 - self.t0;
+                    t = Duration::from_nanos(ts - self.last_ts);
                     self.was_measured = false;
                 }
                 else {
-                    self.t0 = Instant::now();
+                    self.last_ts = ts;
                     self.was_measured = true;
                 }
-
             }
+        }
+
+        if t.is_zero() {
+            return Err(IrEncoderErrors::NoTimeElapsed)
         }
 
         Ok(NUM/(t.as_millis() as u32 * self.num_of_slots))
