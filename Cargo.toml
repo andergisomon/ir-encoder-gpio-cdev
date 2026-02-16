@@ -1,0 +1,13 @@
+[package]
+name = "ir-encoder-gpio-cdev"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+keywords = ["raspberry-pi", "speed-sensor", "ir-encoder", "raspberry-pi-5"]
+categories = ["hardware-support"]
+description = "gpio-cdev-based driver for slotted optical IR encoders on the Raspberry Pi 5."
+readme = "README.md"
+
+[dependencies]
+gpio-cdev = "0.6.0"
+libc = "0.2.177"
