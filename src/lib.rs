@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::*;
 
-pub const TIMEOUT_MILLISECS: u64 = 40;
+pub const TIMEOUT_MILLISECS: u64 = 400;
 pub const DEFAULT_NUM_OF_SLOTS: u32 = 20;
 const NUM: u32 = 60_000;
 
