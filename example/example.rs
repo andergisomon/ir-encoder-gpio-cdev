@@ -1,8 +1,8 @@
 use ir_encoder_gpio_cdev::*;
 
 fn main() -> Result<(), IrEncoderErrors> {
-    let mut lmtr_encoder = IrEncoder::new(17, Some(20), None)?;
-    let mut rmtr_encoder = IrEncoder::new(27, Some(20), None)?;
+    let lmtr_encoder = IrEncoder::new(17, Some(20), None)?;
+    let rmtr_encoder = IrEncoder::new(27, Some(20), None)?;
 
     loop {
         match lmtr_encoder.get_rpm() {
